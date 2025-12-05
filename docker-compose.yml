@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  tiktok-uploader:
+    build: .
+    container_name: tiktok-uploader
+    ports:
+      - "5050:5050"
+    volumes:
+      # Mount analytics database to persist data
+      - ./analytics.db:/app/analytics.db
+      # Mount temp directory
+      - /tmp/tiktok_uploads:/tmp/tiktok_uploads
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FLASK_APP=app.py
+      - ANALYTICS_DB_PATH=/app/analytics.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5050/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
